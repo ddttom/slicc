@@ -11,6 +11,33 @@
         --ink: #e8eaf0;
         --muted: #8b91a3;
         --line: #232838;
+        --btn: #1d2230;
+        --btn-h: #262c3d;
+        --bubble-them: rgba(20, 24, 34, 0.55);
+        --bubble-them-line: rgba(255, 255, 255, 0.12);
+        --composer-bg: rgba(10, 12, 18, 0.5);
+        --composer-line: rgba(255, 255, 255, 0.14);
+        --icon-bg: rgba(0, 0, 0, 0.35);
+        --icon-line: rgba(255, 255, 255, 0.18);
+        --who-shadow: rgba(0, 0, 0, 0.6);
+        --tag-bg: rgba(0, 0, 0, 0.4);
+      }
+      body.light {
+        --bg: #eef1f6;
+        --panel: #ffffff;
+        --ink: #1b2130;
+        --muted: #5a6173;
+        --line: #d4dae6;
+        --btn: #ffffff;
+        --btn-h: #e7ebf3;
+        --bubble-them: rgba(255, 255, 255, 0.7);
+        --bubble-them-line: rgba(0, 0, 0, 0.1);
+        --composer-bg: rgba(255, 255, 255, 0.6);
+        --composer-line: rgba(0, 0, 0, 0.12);
+        --icon-bg: rgba(255, 255, 255, 0.6);
+        --icon-line: rgba(0, 0, 0, 0.12);
+        --who-shadow: rgba(255, 255, 255, 0.7);
+        --tag-bg: rgba(255, 255, 255, 0.65);
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; height: 100%; }
@@ -34,7 +61,7 @@
       header.app .sub { color: var(--muted); font-size: 12px; }
       .controls { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
       .controls button {
-        background: #1d2230;
+        background: var(--btn);
         color: var(--ink);
         border: 1px solid var(--line);
         padding: 7px 12px;
@@ -43,7 +70,7 @@
         font-size: 12px;
         transition: transform 0.08s ease, background 0.15s ease;
       }
-      .controls button:hover { background: #262c3d; }
+      .controls button:hover { background: var(--btn-h); }
       .controls button:active { transform: scale(0.95); }
       .controls button.user { border-color: #3a6df0; }
       .controls button.agent { border-color: #c77dff; }
@@ -63,7 +90,7 @@
         border-radius: 14px;
         overflow: hidden;
         min-height: 420px;
-        background: #000;
+        background: var(--bg);
       }
       .panel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .chat {
@@ -78,13 +105,13 @@
       .chat .who {
         display: flex; align-items: center; gap: 10px;
         font-weight: 600; letter-spacing: 0.3px;
-        text-shadow: 0 1px 8px rgba(0,0,0,0.6);
+        text-shadow: 0 1px 8px var(--who-shadow);
       }
       .chat .icon {
         width: 34px; height: 34px; border-radius: 10px;
         display: grid; place-items: center; font-size: 18px;
-        background: rgba(0,0,0,0.35); backdrop-filter: blur(4px);
-        border: 1px solid rgba(255,255,255,0.18);
+        background: var(--icon-bg); backdrop-filter: blur(4px);
+        border: 1px solid var(--icon-line);
       }
       .chat .msgs { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
       .bubble {
@@ -95,13 +122,13 @@
         backdrop-filter: blur(6px);
         box-shadow: 0 2px 14px rgba(0,0,0,0.35);
       }
-      .bubble.me { align-self: flex-end; background: rgba(58,109,240,0.42); border: 1px solid rgba(120,160,255,0.4); }
-      .bubble.them { align-self: flex-start; background: rgba(20,24,34,0.55); border: 1px solid rgba(255,255,255,0.12); }
+      .bubble.me { align-self: flex-end; background: rgba(58,109,240,0.42); border: 1px solid rgba(120,160,255,0.4); color: #fff; }
+      .bubble.them { align-self: flex-start; background: var(--bubble-them); border: 1px solid var(--bubble-them-line); }
       .composer {
         margin-top: 10px;
         height: 40px; border-radius: 12px;
-        background: rgba(10,12,18,0.5);
-        border: 1px solid rgba(255,255,255,0.14);
+        background: var(--composer-bg);
+        border: 1px solid var(--composer-line);
         backdrop-filter: blur(6px);
         display: flex; align-items: center; padding: 0 12px;
         color: var(--muted); font-size: 13px;
@@ -109,7 +136,7 @@
       .tag {
         position: absolute; top: 12px; right: 12px; z-index: 3;
         font-size: 11px; color: var(--muted);
-        background: rgba(0,0,0,0.4); padding: 3px 8px; border-radius: 999px;
+        background: var(--tag-bg); padding: 3px 8px; border-radius: 999px;
         border: 1px solid var(--line);
       }
     </style>
@@ -123,12 +150,13 @@
         <button class="agent" data-evt="agent">Agent message</button>
         <button class="lick" data-evt="lick">Lick event</button>
         <button data-evt="burst">Burst (all)</button>
+        <button id="theme-toggle">☀️ Light</button>
       </div>
     </header>
     <main class="grid">
       <section class="panel" id="p-cone">
         <canvas data-shader="cone"></canvas>
-        <span class="tag">cone &middot; waffle</span>
+        <span class="tag">cone &middot; parallelogram tiles</span>
         <div class="chat">
           <div class="who"><span class="icon">🍦</span> sliccy</div>
           <div class="msgs">
@@ -172,7 +200,9 @@
         uniform float u_energy;
         uniform vec2 u_center;
         uniform vec3 u_evt;
-        uniform float u_freeze;`;
+        uniform float u_freeze;
+        uniform float u_dark;
+        vec3 themeBg(){ return mix(vec3(0.93,0.95,0.97), vec3(0.05,0.06,0.08), u_dark); }`;
 
       const NOISE = `
         float hash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -187,30 +217,34 @@
           float aspect = u_res.x/u_res.y;
           vec2 p = uv-0.5; p.x*=aspect;
           vec2 c = u_center-0.5; c.x*=aspect;
-          float breathe = 1.0 + 0.05*sin(u_time*0.8);
-          float cells = 7.0;
-          vec2 g = p*cells*breathe;
-          vec2 cell = fract(g)-0.5;
-          vec2 id = floor(g);
-          float d = length(max(abs(cell)-0.30,0.0))-0.10;
-          float pad = smoothstep(0.04,-0.04,d);
-          float edge = smoothstep(-0.16,0.04,d);
-          vec2 slope = normalize(cell+1e-4)*edge;
-          vec3 n = normalize(vec3(-slope,1.0));
-          vec3 L = normalize(vec3(0.45,0.6,0.8));
-          float diff = clamp(dot(n,L),0.0,1.0);
-          vec3 grooveCol = vec3(0.30,0.17,0.07);
-          vec3 padCol = vec3(0.86,0.62,0.30);
-          vec3 col = mix(grooveCol,padCol,pad);
-          col *= 0.5+0.7*diff;
-          col *= 0.90+0.18*hash21(id);
+          vec3 bg = themeBg();
           float dist = length(p-c);
-          float ripple = sin(dist*16.0 - u_time*5.0)*exp(-dist*2.2);
-          col += ripple*u_energy*u_evt*0.6;
-          float glow = exp(-dist*dist*5.0);
-          col += glow*(0.10+0.6*u_energy)*mix(vec3(1.0,0.8,0.45),u_evt,0.4);
-          col *= 0.92+0.10*sin(u_time*0.8 - dist*3.0);
-          col *= 1.0-0.5*dot(p,p);
+
+          // parallelogram lattice (sheared grid)
+          float cells = 5.5;
+          vec2 g = p*cells;
+          g.x += g.y*0.5;
+          vec2 id = floor(g);
+          vec2 f = fract(g)-0.5;
+          float dr = max(abs(f.x), abs(f.y));
+          float body = smoothstep(0.5, 0.40, dr);
+          float outline = smoothstep(0.40,0.5,dr) * smoothstep(0.5,0.46,dr);
+
+          // each parallelogram fills / disappears on its own slow phase
+          float ph = hash21(id)*6.2831;
+          float life = 0.5 + 0.5*sin(u_time*0.5 + ph);
+          life += u_energy*0.8*exp(-dist*2.2);
+          float appear = smoothstep(0.35, 0.85, life);
+
+          // confine the pattern to roughly one third, around the floating center
+          float mask = smoothstep(0.50, 0.08, dist);
+
+          vec3 tint = mix(vec3(0.78,0.50,0.22), vec3(0.95,0.70,0.38), u_dark);
+          float alpha = (body*0.55 + outline*0.7) * appear * mask;
+          alpha = clamp(alpha, 0.0, 0.72);
+
+          vec3 col = mix(bg, tint, alpha);
+          col += u_evt * u_energy * exp(-dist*dist*4.0) * 0.18 * mask;
           gl_FragColor = vec4(col,1.0);
         }`;
 
@@ -230,26 +264,28 @@
           float aspect=u_res.x/u_res.y;
           vec2 p=uv-0.5; p.x*=aspect;
           vec2 c=u_center-0.5; c.x*=aspect;
-          p-=c*0.4;
-          float r=length(p);
-          float a=atan(p.y,p.x);
-          float breathe=1.0+0.06*sin(u_time*0.7);
-          r/=breathe;
-          float twist=a + r*(3.2+1.5*sin(u_time*0.25)) - u_time*0.45 - u_energy*3.5*exp(-r*2.0);
-          vec2 q=vec2(cos(twist),sin(twist))*r;
-          float n=fbm(q*2.6 + u_time*0.08);
-          n+=0.5*fbm(q*5.5 - u_time*0.12);
-          n=n/1.5;
-          float bands=5.0;
+          vec3 bg=themeBg();
+          vec2 sp=p-c*0.4;
+          float r=length(sp);
+          float a=atan(sp.y,sp.x);
+          float breathe=1.0+0.05*sin(u_time*0.35);
+          float rr=r/breathe;
+          float twist=a + rr*(2.6+1.0*sin(u_time*0.12)) - u_time*0.16 - u_energy*2.5*exp(-rr*2.0);
+          vec2 q=vec2(cos(twist),sin(twist))*rr;
+          float n=fbm(q*1.7 + u_time*0.03);
+          n+=0.35*fbm(q*3.0 - u_time*0.04);
+          n=n/1.35;
+          float bands=4.0;
           float nb=floor(n*bands)/bands;
-          n=mix(n,nb,0.65);
-          vec3 col=pal(clamp(n,0.0,1.0));
+          n=mix(n,nb,0.35);
+          vec3 ice=pal(clamp(n,0.0,1.0));
           float bf=abs(fract(n*bands)-0.5);
-          float ribbon=smoothstep(0.44,0.5,bf);
-          col*=1.0-0.28*ribbon;
-          col+=u_energy*u_evt*0.25*exp(-r*1.5);
-          col*=0.90+0.12*sin(u_time*0.7);
-          col*=1.0-0.45*dot(p,p);
+          float ribbon=smoothstep(0.40,0.5,bf);
+          ice*=1.0-0.18*ribbon;
+          ice+=u_energy*u_evt*0.18*exp(-rr*1.5);
+          ice*=0.94+0.08*sin(u_time*0.35);
+          float mask=smoothstep(0.48,0.10,r);
+          vec3 col=mix(bg, ice, clamp(mask,0.0,1.0)*0.92);
           gl_FragColor=vec4(col,1.0);
         }`;
 
@@ -266,14 +302,24 @@
           vec2 uv=gl_FragCoord.xy/u_res;
           float aspect=u_res.x/u_res.y;
           vec2 p=(uv-0.5); p.x*=aspect;
+          vec3 bg=themeBg();
           float scale=7.0;
           vec4 H=hexCenters(p*scale);
           vec2 lp=H.xy; vec2 id=H.zw;
           float hd=hexDist(lp);
-          float thr=hash21(id*1.7);
-          float frozen=smoothstep(thr-0.15, thr+0.05, u_freeze);
-          float front=mix(0.5,0.0,frozen);
-          float frost=smoothstep(front-0.04,front+0.04,hd);
+
+          // frost grows out of the bottom-left corner, capped near one third
+          float dc=distance(uv, vec2(0.0,0.0));
+          float front=u_freeze*0.62;
+          float jitter=(hash21(id)-0.5)*0.12;
+          float local=front + jitter - dc;
+          float fill=clamp(local*5.0, 0.0, 1.0);
+          float frozen=smoothstep(0.0,0.06,local);
+
+          // within a frozen hex, the crystal grows from rim inward as fill rises
+          float reachF=mix(0.5,0.0,fill);
+          float frost=smoothstep(reachF-0.04,reachF+0.04,hd);
+
           float ang=atan(lp.y,lp.x);
           float k=3.14159265/3.0;
           ang=mod(ang,k); ang=abs(ang-k*0.5);
@@ -284,16 +330,15 @@
           float side2=smoothstep(0.022,0.0,abs(fp.y-(0.30-fp.x)*0.6))*smoothstep(0.30,0.12,fp.x);
           float crystal=clamp(spoke+side+side2,0.0,1.0);
           float spark=0.5+0.5*sin(u_time*0.5+hash21(id)*6.28);
-          vec3 cold=vec3(0.04,0.08,0.16);
-          vec3 ice=vec3(0.78,0.90,1.0);
-          vec3 col=cold;
+
+          vec3 ice=mix(vec3(0.55,0.72,0.92), vec3(0.80,0.90,1.0), u_dark);
+          vec3 col=bg;
           float lattice=smoothstep(0.5,0.46,hd);
-          col=mix(col, ice*0.4, (1.0-lattice)*0.25);
+          col=mix(col, ice, (1.0-lattice)*0.20*frozen);
           float amt=frost*frozen;
-          col=mix(col, ice, amt*(0.25+0.6*crystal)*(0.85+0.15*spark));
-          float rim=smoothstep(0.05,0.0,abs(hd-front))*frozen;
-          col+=rim*ice*0.5;
-          col*=1.0-0.4*dot(p,p);
+          col=mix(col, ice, amt*(0.30+0.6*crystal)*(0.85+0.15*spark));
+          float rim=smoothstep(0.05,0.0,abs(local))*0.6;
+          col+=rim*ice;
           gl_FragColor=vec4(col,1.0);
         }`;
 
@@ -326,7 +371,7 @@
         const U = (name) => gl.getUniformLocation(prog, name);
         panels.push({
           cv, gl, prog, buf, loc, kind: cv.dataset.shader, energy: 0, evt: [1, 0.8, 0.45],
-          u: { res: U("u_res"), time: U("u_time"), energy: U("u_energy"), center: U("u_center"), evt: U("u_evt"), freeze: U("u_freeze") },
+          u: { res: U("u_res"), time: U("u_time"), energy: U("u_energy"), center: U("u_center"), evt: U("u_evt"), freeze: U("u_freeze"), dark: U("u_dark") },
         });
       });
 
@@ -360,9 +405,18 @@
           pl.evt = d.c;
         }
       }
-      document.querySelectorAll(".controls button").forEach((b) => b.addEventListener("click", () => fire(b.dataset.evt)));
+      document.querySelectorAll(".controls button[data-evt]").forEach((b) => b.addEventListener("click", () => fire(b.dataset.evt)));
       const fz = document.getElementById("p-freezer");
       if (fz) fz.addEventListener("dblclick", () => { freeze = 0; });
+
+      let dark = true;
+      const themeBtn = document.getElementById("theme-toggle");
+      function applyTheme() {
+        document.body.classList.toggle("light", !dark);
+        if (themeBtn) themeBtn.textContent = dark ? "☀️ Light" : "🌙 Dark";
+      }
+      if (themeBtn) themeBtn.addEventListener("click", () => { dark = !dark; applyTheme(); });
+      applyTheme();
 
       let last = performance.now() / 1000;
       const start = last;
@@ -387,6 +441,7 @@
           gl.uniform2f(pl.u.center, cx, cy);
           gl.uniform3f(pl.u.evt, pl.evt[0], pl.evt[1], pl.evt[2]);
           gl.uniform1f(pl.u.freeze, freeze);
+          gl.uniform1f(pl.u.dark, dark ? 1.0 : 0.0);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           pl.energy *= Math.exp(-dt * 1.8);
         }
