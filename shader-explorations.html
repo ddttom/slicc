@@ -220,9 +220,11 @@
           vec3 bg = themeBg();
           float dist = length(p-c);
 
-          // parallelogram lattice (sheared grid)
+          // parallelogram lattice (sheared grid), rotated 45 degrees
+          float ca = cos(0.7853981634), sa = sin(0.7853981634);
+          vec2 pr = mat2(ca, -sa, sa, ca) * p;
           float cells = 5.5;
-          vec2 g = p*cells;
+          vec2 g = pr*cells;
           g.x += g.y*0.5;
           vec2 id = floor(g);
           vec2 f = fract(g)-0.5;
@@ -232,7 +234,7 @@
 
           // each parallelogram fills / disappears on its own slow phase
           float ph = hash21(id)*6.2831;
-          float life = 0.5 + 0.5*sin(u_time*0.5 + ph);
+          float life = 0.5 + 0.5*sin(u_time*0.22 + ph);
           life += u_energy*0.8*exp(-dist*2.2);
           float appear = smoothstep(0.35, 0.85, life);
 
