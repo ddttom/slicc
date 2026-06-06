@@ -11,15 +11,16 @@
  * Chrome extension API types provided by ./chrome.d.ts
  */
 
-import { type FetchProxySecretSource, SecretsPipeline } from '@slicc/shared-ts';
 import {
   type DaSignAndForwardEnvelope,
   executeDaSignAndForward,
   executeS3SignAndForward,
+  type FetchProxySecretSource,
   type S3SignAndForwardEnvelope,
   type SecretGetter,
+  SecretsPipeline,
   type SignAndForwardReply,
-} from '../../webapp/src/fs/mount/sign-and-forward-shared.js';
+} from '@slicc/shared-ts';
 import {
   extractHandoffFromWebRequest,
   handoffFingerprint,
